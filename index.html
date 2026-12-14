@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Expense & Group Money Manager</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       LOGIN / REGISTER SCREEN
+       ═══════════════════════════════════════════ -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="auth-brand-icon">💰</span>
+        <span class="auth-brand-name">MoneyWise</span>
+      </div>
+      <p class="auth-tagline">Smart Expense & Group Money Manager</p>
+
+      <!-- Tab switcher -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Login</button>
+        <button class="auth-tab" data-tab="register">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form">
+        <div class="auth-field">
+          <label>User ID</label>
+          <input type="text" id="loginUserId" placeholder="Enter your User ID" autocomplete="username" required />
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required />
+            <button type="button" class="pw-toggle" data-target="loginPassword">👁</button>
+          </div>
+        </div>
+        <div id="loginError" class="auth-error hidden"></div>
+        <button type="submit" class="btn-auth">Login</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form hidden">
+        <div class="auth-field">
+          <label>Choose User ID</label>
+          <input type="text" id="regUserId" placeholder="e.g. soumik_rana" autocomplete="username" required />
+        </div>
+        <div class="auth-field">
+          <label>Create Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="regPassword" placeholder="Min 6 characters" autocomplete="new-password" required minlength="6" />
+            <button type="button" class="pw-toggle" data-target="regPassword">👁</button>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>Confirm Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="regConfirm" placeholder="Repeat password" autocomplete="new-password" required />
+            <button type="button" class="pw-toggle" data-target="regConfirm">👁</button>
+          </div>
+        </div>
+        <div id="registerError" class="auth-error hidden"></div>
+        <button type="submit" class="btn-auth">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN APP (hidden until logged in)
+       ═══════════════════════════════════════════ -->
+  <div id="appRoot" class="hidden">
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">💰</span>
+      <span class="brand-name">MoneyWise</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="expenses">
+        <span class="nav-icon">🧾</span><span>My Expenses</span>
+      </a>
+      <a href="#" class="nav-item" data-page="budget">
+        <span class="nav-icon">🎯</span><span>Budget</span>
+      </a>
+      <a href="#" class="nav-item" data-page="groups">
+        <span class="nav-icon">👥</span><span>Groups</span>
+      </a>
+      <a href="#" class="nav-item" data-page="settlements">
+        <span class="nav-icon">🤝</span><span>Settlements</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer" id="sidebarFooter">Smart Money Manager v1.0</div>
+  </aside>
+
+  <!-- Mobile Header -->
+  <header class="mobile-header">
+    <button class="menu-toggle" id="menuToggle">☰</button>
+    <span class="mobile-title">💰 MoneyWise</span>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content" id="mainContent">
+
+    <!-- DASHBOARD PAGE -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p class="page-subtitle">Your financial overview at a glance</p>
+      </div>
+      <div class="stats-grid" id="dashboardStats"></div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>Spending by Category</h3>
+          <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Monthly Expenses (Last 6 Months)</h3>
+          <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
+        </div>
+      </div>
+      <div class="recent-section">
+        <h3>Recent Expenses</h3>
+        <div id="recentExpenses"></div>
+      </div>
+    </section>
+
+    <!-- MY EXPENSES PAGE -->
+    <section class="page" id="page-expenses">
+      <div class="page-header">
+        <h1>My Expenses</h1>
+        <button class="btn-primary" id="addExpenseBtn">+ Add Expense</button>
+      </div>
+      <div class="filter-bar">
+        <select id="filterCategory" class="filter-select">
+          <option value="">All Categories</option>
+          <option value="Food">🍔 Food</option>
+          <option value="Travel">✈️ Travel</option>
+          <option value="Shopping">🛍️ Shopping</option>
+          <option value="Education">📚 Education</option>
+          <option value="Entertainment">🎬 Entertainment</option>
+          <option value="Others">📦 Others</option>
+        </select>
+        <input type="month" id="filterMonth" class="filter-select" />
+        <button class="btn-secondary" id="clearFilters">Clear Filters</button>
+      </div>
+      <div id="expenseList" class="expense-list"></div>
+    </section>
+
+    <!-- BUDGET PAGE -->
+    <section class="page" id="page-budget">
+      <div class="page-header">
+        <h1>Budget Manager</h1>
+        <button class="btn-primary" id="setBudgetBtn">+ Set Budget</button>
+      </div>
+      <p class="page-subtitle" style="margin-bottom:1.2rem;">Track your spending against monthly category budgets.</p>
+      <div id="budgetList" class="budget-list"></div>
+    </section>
+
+    <!-- GROUPS PAGE -->
+    <section class="page" id="page-groups">
+      <div class="page-header">
+        <h1>Group Expenses</h1>
+        <button class="btn-primary" id="createGroupBtn">+ Create Group</button>
+      </div>
+      <div id="groupList" class="group-list"></div>
+      <div id="groupDetail" class="group-detail hidden"></div>
+    </section>
+
+    <!-- SETTLEMENTS PAGE -->
+    <section class="page" id="page-settlements">
+      <div class="page-header">
+        <h1>Settlements</h1>
+        <p class="page-subtitle">Who owes whom across all groups</p>
+      </div>
+      <div id="settlementList"></div>
+    </section>
+
+  </main>
+
+  <!-- Add / Edit Expense Modal -->
+  <div class="modal-overlay hidden" id="expenseModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="expenseModalTitle">Add Expense</h2>
+        <button class="modal-close" data-close="expenseModal">✕</button>
+      </div>
+      <form id="expenseForm" class="modal-form">
+        <input type="hidden" id="expenseId" />
+        <label>Description<input type="text" id="expenseDesc" required placeholder="e.g. Lunch"/></label>
+        <label>Amount (₹)<input type="number" id="expenseAmount" required min="0.01" step="0.01" placeholder="0.00"/></label>
+        <label>Category
+          <select id="expenseCategory" required>
+            <option value="">Select category</option>
+            <option value="Food">🍔 Food</option>
+            <option value="Travel">✈️ Travel</option>
+            <option value="Shopping">🛍️ Shopping</option>
+            <option value="Education">📚 Education</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Others">📦 Others</option>
+          </select>
+        </label>
+        <label>Date<input type="date" id="expenseDate" required /></label>
+        <label>Notes<textarea id="expenseNotes" placeholder="Optional notes..." rows="2"></textarea></label>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" data-close="expenseModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Set Budget Modal -->
+  <div class="modal-overlay hidden" id="budgetModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Set Category Budget</h2>
+        <button class="modal-close" data-close="budgetModal">✕</button>
+      </div>
+      <form id="budgetForm" class="modal-form">
+        <label>Category
+          <select id="budgetCategory" required>
+            <option value="">Select category</option>
+            <option value="Food">🍔 Food</option>
+            <option value="Travel">✈️ Travel</option>
+            <option value="Shopping">🛍️ Shopping</option>
+            <option value="Education">📚 Education</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Others">📦 Others</option>
+          </select>
+        </label>
+        <label>Monthly Budget (₹)<input type="number" id="budgetAmount" required min="1" step="1" placeholder="0"/></label>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" data-close="budgetModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save Budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Group Modal -->
+  <div class="modal-overlay hidden" id="groupModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Create Group</h2>
+        <button class="modal-close" data-close="groupModal">✕</button>
+      </div>
+      <form id="groupForm" class="modal-form">
+        <label>Group Name<input type="text" id="groupName" required placeholder="e.g. Goa Trip"/></label>
+        <label>Members (comma-separated)<input type="text" id="groupMembers" required placeholder="Alice, Bob, Charlie"/></label>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" data-close="groupModal">Cancel</button>
+          <button type="submit" class="btn-primary">Create Group</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Group Expense Modal -->
+  <div class="modal-overlay hidden" id="groupExpenseModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Add Group Expense</h2>
+        <button class="modal-close" data-close="groupExpenseModal">✕</button>
+      </div>
+      <form id="groupExpenseForm" class="modal-form">
+        <input type="hidden" id="gExpGroupId"/>
+        <label>Description<input type="text" id="gExpDesc" required placeholder="e.g. Hotel booking"/></label>
+        <label>Total Amount (₹)<input type="number" id="gExpAmount" required min="0.01" step="0.01"/></label>
+        <label>Paid By<select id="gExpPaidBy" required></select></label>
+        <label>Date<input type="date" id="gExpDate" required/></label>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" data-close="groupExpenseModal">Cancel</button>
+          <button type="submit" class="btn-primary">Add Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  </div><!-- /#appRoot -->
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/expenses.js"></script>
+  <script src="js/budget.js"></script>
+  <script src="js/groups.js"></script>
+  <script src="js/settlements.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
